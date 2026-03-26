@@ -17,4 +17,4 @@ Projeto desenvolvido em Python com o objetivo de praticar lógica de programaç�
 - Operações CRUD
 
 ## 👨‍💻 Autor
-Domini Suzart
+Domine Suzart
