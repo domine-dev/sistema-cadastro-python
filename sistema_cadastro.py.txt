@@ -1,0 +1,111 @@
+import sqlite3
+
+# Conectar ao banco de dados (cria se não existir)
+conn = sqlite3.connect("usuarios.db")
+cursor = conn.cursor()
+
+# Criar tabela
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    email TEXT NOT NULL
+)
+""")
+conn.commit()
+
+
+# Funções do sistema
+
+def cadastrar_usuario():
+    nome = input("Digite o nome: ")
+    email = input("Digite o email: ")
+
+    cursor.execute("INSERT INTO usuarios (nome, email) VALUES (?, ?)", (nome, email))
+    conn.commit()
+    print("? Usuário cadastrado com sucesso!\n")
+
+
+def listar_usuarios():
+    cursor.execute("SELECT * FROM usuarios")
+    usuarios = cursor.fetchall()
+
+    if not usuarios:
+        print("?? Nenhum usuário cadastrado.\n")
+        return
+
+    print("\n?? Lista de usuários:")
+    for usuario in usuarios:
+        print(f"ID: {usuario[0]} | Nome: {usuario[1]} | Email: {usuario[2]}")
+    print()
+
+
+def atualizar_usuario():
+    id_usuario = input("Digite o ID do usuário que deseja atualizar: ")
+
+    cursor.execute("SELECT * FROM usuarios WHERE id = ?", (id_usuario,))
+    usuario = cursor.fetchone()
+
+    if not usuario:
+        print("? Usuário não encontrado.\n")
+        return
+
+    novo_nome = input("Novo nome: ")
+    novo_email = input("Novo email: ")
+
+    cursor.execute(
+        "UPDATE usuarios SET nome = ?, email = ? WHERE id = ?",
+        (novo_nome, novo_email, id_usuario)
+    )
+    conn.commit()
+    print("? Usuário atualizado com sucesso!\n")
+
+
+def deletar_usuario():
+    id_usuario = input("Digite o ID do usuário que deseja deletar: ")
+
+    cursor.execute("SELECT * FROM usuarios WHERE id = ?", (id_usuario,))
+    usuario = cursor.fetchone()
+
+    if not usuario:
+        print("? Usuário não encontrado.\n")
+        return
+
+    cursor.execute("DELETE FROM usuarios WHERE id = ?", (id_usuario,))
+    conn.commit()
+    print("??? Usuário removido com sucesso!\n")
+
+
+# Menu principal
+
+def menu():
+    while True:
+        print("=== SISTEMA DE CADASTRO ===")
+        print("1 - Cadastrar usuário")
+        print("2 - Listar usuários")
+        print("3 - Atualizar usuário")
+        print("4 - Deletar usuário")
+        print("5 - Sair")
+
+        opcao = input("Escolha uma opção: ")
+
+        if opcao == "1":
+            cadastrar_usuario()
+        elif opcao == "2":
+            listar_usuarios()
+        elif opcao == "3":
+            atualizar_usuario()
+        elif opcao == "4":
+            deletar_usuario()
+        elif opcao == "5":
+            print("Encerrando sistema...")
+            break
+        else:
+            print("? Opção inválida!\n")
+
+
+# Executar sistema
+menu()
+
+# Fechar conexão ao sair
+conn.close()
